@@ -112,3 +112,5 @@ mlflow ui --host 127.0.0.1 --port 5000
 ```
 
 Ouvrir `http://127.0.0.1:5000` dans le navigateur.
+
+![Résultats MLflow — recommender-baseline](docs/mlflow_results.png)
