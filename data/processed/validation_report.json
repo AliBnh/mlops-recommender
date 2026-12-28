@@ -1,0 +1,43 @@
+{
+  "total_expectations": 7,
+  "passed": 7,
+  "failed": 0,
+  "success_rate": 1.0,
+  "details": [
+    {
+      "expectation": "expect_column_values_to_not_be_null",
+      "success": true,
+      "column": "user_id"
+    },
+    {
+      "expectation": "expect_column_values_to_not_be_null",
+      "success": true,
+      "column": "movie_id"
+    },
+    {
+      "expectation": "expect_column_values_to_not_be_null",
+      "success": true,
+      "column": "rating"
+    },
+    {
+      "expectation": "expect_column_values_to_be_between",
+      "success": true,
+      "column": "rating"
+    },
+    {
+      "expectation": "expect_column_values_to_not_be_null",
+      "success": true,
+      "column": "timestamp"
+    },
+    {
+      "expectation": "expect_column_values_to_be_between",
+      "success": true,
+      "column": "rating_normalized"
+    },
+    {
+      "expectation": "expect_table_row_count_to_be_between",
+      "success": true,
+      "column": "table"
+    }
+  ]
+}

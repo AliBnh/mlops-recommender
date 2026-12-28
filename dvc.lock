@@ -5,8 +5,8 @@ stages:
     deps:
     - path: configs/config.yaml
       hash: md5
-      md5: fac8bc7a054b94c7035523e4eb56955d
-      size: 381
+      md5: b4c3fe4f061f07f64aeba6aa68be56c4
+      size: 400
     - path: data/raw/ml-1m/movies.dat
       hash: md5
       md5: ef9fd9ff8d1b33faf73e2122c371e910
@@ -17,17 +17,13 @@ stages:
       size: 24594131
     - path: src/data/preprocess.py
       hash: md5
-      md5: 5371f615844bc230e68cb8b0aa0e8fb3
-      size: 2673
+      md5: ebafb8a81482e5fc3dedfc79cbf84cb5
+      size: 2610
     outs:
     - path: data/processed/metrics.json
       hash: md5
       md5: c9dd725488aed3f216d4dfa9f08ed746
       size: 147
-    - path: data/processed/ratings_clean.csv
-      hash: md5
-      md5: aa638f8ec93f8611644f1bd1833d9136
-      size: 42248056
     - path: data/processed/test.csv
       hash: md5
       md5: 83c43b416596e3250075a06edfd58e26
@@ -41,30 +37,86 @@ stages:
     deps:
     - path: configs/config.yaml
       hash: md5
-      md5: fac8bc7a054b94c7035523e4eb56955d
-      size: 381
-    - path: data/processed/ratings_clean.csv
+      md5: b4c3fe4f061f07f64aeba6aa68be56c4
+      size: 400
+    - path: data/features/interaction_features.parquet
       hash: md5
-      md5: aa638f8ec93f8611644f1bd1833d9136
-      size: 42248056
+      md5: 8ed769e1f9cdcfb5aa5739e9a4ca98c9
+      size: 6740163
+    - path: data/features/movie_features.parquet
+      hash: md5
+      md5: 40b655ead4148da14fe8a0025e47a625
+      size: 141656
+    - path: data/features/user_features.parquet
+      hash: md5
+      md5: 17ca876aab8456c9fb3f5433e7c49eee
+      size: 300414
     - path: data/processed/test.csv
       hash: md5
       md5: 83c43b416596e3250075a06edfd58e26
       size: 8287684
+    - path: src/models/train.py
+      hash: md5
+      md5: 682883b6bc783800e3f9837951d83d00
+      size: 1217
+    outs:
+    - path: models/metrics.json
+      hash: md5
+      md5: 5a8a4d84df5d1429233c1cc2b2dd34b9
+      size: 35
+    - path: models/recommender.pkl
+      hash: md5
+      md5: 00e651a6cfb6e86bf73212b0dbe2be0b
+      size: 218471
+  validate:
+    cmd: python src/data/validate.py
+    deps:
     - path: data/processed/train.csv
       hash: md5
       md5: 309f331fbebb1a21248f2746bce62f8a
       size: 33960432
-    - path: src/models/train.py
+    - path: src/data/validate.py
       hash: md5
-      md5: 1e304614ec58528051acb3335ed06b6d
-      size: 2807
+      md5: 41ca9e668d8b926b2336335ed65d8f11
+      size: 3495
     outs:
-    - path: models/metrics.json
+    - path: data/processed/validation_report.json
       hash: md5
-      md5: b3abb79ad0c8ba7333814df94c6305b2
-      size: 35
-    - path: models/recommender.pkl
+      md5: 545fd5047b0f76af1b2108c345b3b13a
+      size: 1005
+  build_features:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: configs/config.yaml
       hash: md5
-      md5: 6e3a9a03201f0130eb52c937b3a2043e
-      size: 89072
+      md5: b4c3fe4f061f07f64aeba6aa68be56c4
+      size: 400
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 309f331fbebb1a21248f2746bce62f8a
+      size: 33960432
+    - path: data/processed/validation_report.json
+      hash: md5
+      md5: 545fd5047b0f76af1b2108c345b3b13a
+      size: 1005
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 1cbeace1fb8378ec34033e60f403393f
+      size: 4226
+    outs:
+    - path: data/features/interaction_features.parquet
+      hash: md5
+      md5: 8ed769e1f9cdcfb5aa5739e9a4ca98c9
+      size: 6740163
+    - path: data/features/metrics.json
+      hash: md5
+      md5: 14f7982474f64c550b54a113a897f93d
+      size: 84
+    - path: data/features/movie_features.parquet
+      hash: md5
+      md5: 40b655ead4148da14fe8a0025e47a625
+      size: 141656
+    - path: data/features/user_features.parquet
+      hash: md5
+      md5: 17ca876aab8456c9fb3f5433e7c49eee
+      size: 300414
