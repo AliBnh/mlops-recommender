@@ -1,134 +1,70 @@
-# MLOps Recommender — TP 1 & TP 2
+# TP3 · Contrôle qualité et Feature Store MovieLens
 
-Système de recommandation de films basé sur le dataset **MovieLens 1M**, structuré selon les bonnes pratiques MLOps (Data Lineage, séparation configuration/code, suivi d'expériences **MLflow**, versionnement des données et pipeline reproductible **DVC**, versionnement **Git**).
+Le pipeline exploite les notes MovieLens 1M. Le train précède strictement le test.
+Les profils décrivent le train complet. Ils ne doivent pas servir à simuler une
+prédiction antérieure à la fin des observations qui les composent.
 
-## Objectifs (TP 1 & TP 2)
+## Reproduire sous Windows (Python 3.11)
 
-- Configurer un environnement MLOps complet
-- Structurer un projet ML selon les bonnes pratiques
-- Versionner son code avec Git
-- Exécuter un premier pipeline ML de bout en bout (`load_data.py` → `train.py`)
-- Rédiger un ML Canvas complet et structuré (`ml_canvas.yaml`)
-- Initialiser DVC, versionner le dataset MovieLens et créer un pipeline reproductible (`dvc.yaml`)
+Dans le dossier du dépôt, depuis PowerShell, pour une nouvelle installation :
 
-## Prérequis
-
-- Python 3.9+
-- Git
-- Docker Desktop
-- Compte GitHub
-
-## Structure du projet
-
-```text
-mlops-recommender/
-├── .dvc/                # Configuration et cache DVC
-├── .github/workflows/   # Pipelines CI/CD GitHub Actions
-├── configs/             # Paramètres séparés du code (config.yaml)
-├── data/
-│   ├── raw/             # Données brutes + pointeurs .dvc (ml-1m/)
-│   ├── processed/       # Données nettoyées, splits train/test et métriques
-│   └── features/        # Ensembles de features transformés
-├── docs/                # Captures et documentation (mlflow_results.png)
-├── models/              # Modèles entraînés (.pkl) et métriques (metrics.json)
-├── notebooks/           # Analyse exploratoire (EDA) et prototypes
-├── src/
-│   ├── data/            # Ingestion et preprocessing (load_data.py, preprocess.py)
-│   ├── features/        # Préparation et transformation des features
-│   ├── models/          # Entraînement, évaluation et suivi MLflow (train.py)
-│   ├── serving/         # API de prédiction
-│   └── monitoring/      # Suivi du modèle en production
-├── tests/
-│   ├── unit/            # Tests unitaires
-│   └── integration/     # Tests d'intégration
-├── .gitignore
-├── dvc.lock
-├── dvc.yaml
-├── ml_canvas.yaml
-├── requirements.txt
-└── setup.py
-```
-
-## Installation
-
-### 1. Cloner le dépôt
-
-```bash
-git clone https://github.com/AliBnh/mlops-recommender.git
-cd mlops-recommender
-```
-
-### 2. Créer et activer l'environnement virtuel
-
-**Windows (PowerShell) :**
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m venv ../.venv
+$env:PATH = "$(Resolve-Path ../.venv/Scripts);$env:PATH"
+python -m pip install -r requirements.txt
 ```
 
-**Linux / Mac :**
-```bash
-python -m venv venv
-source venv/bin/activate
-```
+Dans une nouvelle session, reprendre la ligne PATH. Le stockage DVC local hérité
+du TP1 est C:\tmp\dvc-remote. Sur cette machine, restaurer les sources avec
+`dvc pull data/raw/ml-1m/ratings.dat.dvc data/raw/ml-1m/movies.dat.dvc data/raw/ml-1m/users.dat.dvc`.
+Sur une autre machine sans ce stockage, extraire les trois fichiers .dat de
+[MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) dans
+`data/raw/ml-1m/`, sans modifier les fins de ligne. Les données ne sont pas publiées sur GitHub.
 
-### 3. Installer les dépendances
-
-```bash
-pip install -r requirements.txt
-```
-
-## Exécution du pipeline (TP 1)
-
-### 1. Télécharger le dataset MovieLens 1M
-
-```bash
-wget https://files.grouplens.org/datasets/movielens/ml-1m.zip -P data/raw/
-unzip data/raw/ml-1m.zip -d data/raw/
-```
-
-### 2. Ingestion et nettoyage des données
-
-```bash
-python src/data/load_data.py
-```
-
-### 3. Entraînement et suivi MLflow
-
-```bash
-python src/models/train.py
-```
-
-### 4. Visualiser les runs MLflow
-
-```bash
-mlflow ui --host 127.0.0.1 --port 5000
-```
-
-Ouvrir `http://127.0.0.1:5000` dans le navigateur.
-
-![Résultats MLflow — recommender-baseline](docs/mlflow_results.png)
-
-## Pipeline DVC & Reproductibilité (TP 2)
-
-### 1. Récupérer les données versionnées
-
-```bash
-dvc pull
-```
-
-### 2. Exécuter le pipeline complet (`preprocess` → `train`)
-
-```bash
+```powershell
 dvc repro
-```
-
-### 3. Vérifier le DAG et les métriques
-
-```bash
 dvc dag
 dvc metrics show
+python sync_feast.py
+python tests/test_feast.py
+python -m pytest -q
+dvc status
 ```
 
-- `data/processed/metrics.json` : `n_ratings: 1000209`, `n_users: 6040`, `n_movies: 3706`, `n_train: 800168`, `n_test: 200041`, `sparsity: 0.95532`
-- `models/metrics.json` : `rmse: 0.19647`
+## Choix de réalisation
+
+1. **preprocess** déduplique les couples, divise la note par cinq, joint les genres et coupe au quantile temporel 80 %. Le test reste isolé.
+2. **validate** exécute sept règles GX en mémoire. Quatre contrôlent les valeurs manquantes (utilisateur, film, note, date), deux contrôlent les bornes [1,5] et [0,1], une vérifie que le volume se situe entre 1 000 et 2 000 000. Sous 80 %, le script écrit le rapport et sort en erreur. Le rapport est une dépendance explicite de build_features pour imposer cet ordre.
+3. **build_features** génère trois Parquet. Les profils utilisateur résument activité et notation. Les profils film mesurent notamment les proportions de notes ≥ 4 et ≤ 2 et la popularité min-max. Les interactions contiennent les écarts aux moyennes utilisateur et film. Les compteurs du sujet excluent la clé et incluent l'horodatage. La date de création des profils film change lors d'une reconstruction forcée.
+4. **train** conserve le principe de la moyenne par film du TP1, avec repli sur la moyenne utilisateur puis globale. Les trois tables proviennent du train. La RMSE porte sur les notes divisées par cinq du test chronologique. Le modèle sérialisé contient les deux séries de moyennes et la moyenne globale. Le score ne se compare pas directement à celui du découpage aléatoire du TP1. Les anciennes instructions MLflow sont archivées dans docs/README-TP1.md.
+
+## Feast
+
+Le dépôt minimal dans feature_repo remplace les exemples de chauffeurs du modèle
+Feast. Deux entités et deux vues exposent six champs chacune avec une durée de
+validité de 10 000 jours. Le registre et SQLite sont locaux et régénérables.
+Lancer sync_feast.py après le pipeline ou après déplacement du dossier. Il applique
+les définitions, recharge les observations depuis 1999 pour inclure les anciennes
+notes, puis lance la matérialisation incrémentale. Cette étape explicite suit les
+quatre étapes DVC du sujet. Les tests comparent les lectures historiques aux
+dates exactes des profils et les lectures en ligne aux Parquet sur cinq utilisateurs
+et cinq films. Le test négatif GX utilise une copie temporaire.
+
+Les rapports JSON se trouvent dans data/processed, data/features et models.
+Les traces de vérification sont dans evidence.
+
+## Résultats vérifiés
+
+| Contrôle | Résultat |
+| --- | --- |
+| MovieLens 1M | 1 000 209 notes, 6 040 utilisateurs, 3 706 films notés |
+| Découpage temporel | 800 168 notes pour le train et 200 041 pour le test |
+| GX | 7/7 sur le train, rejet confirmé avec deux règles en échec sur une copie |
+| Parquet | 5 400 profils utilisateur, 3 662 profils film, 800 168 interactions |
+| Feast | 5 utilisateurs et 5 films conformes aux Parquet en historique et en ligne |
+| RMSE normalisée | 0,193843, vérifiée après rechargement du modèle |
+| DVC | 4 étapes ignorées à la seconde exécution, cache et stockage local synchronisés |
+
+Les effectifs dépendent des dates réelles de MovieLens et des ex æquo au seuil.
+Les chiffres des captures du sujet sont illustratifs. Les profils ne couvrent que
+les entités présentes dans le train.

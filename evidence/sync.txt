@@ -1,0 +1,26 @@
+feast apply
+TP3\mlops-recommender\feature_repo\features.py:16: DeprecationWarning: Entity value_type will be mandatory in the next release. Please specify a value_type for entity 'user_id'.
+  user = Entity(
+TP3\mlops-recommender\feature_repo\features.py:21: DeprecationWarning: Entity value_type will be mandatory in the next release. Please specify a value_type for entity 'movie_id'.
+  movie = Entity(
+No project found in the repository. Using project name movielens defined in feature_store.yaml
+Applying changes for project movielens
+Created project movielens
+Created entity user_id
+Created entity movie_id
+Created feature view movie_features
+Created feature view user_features
+
+Created sqlite table movielens_movie_features
+Created sqlite table movielens_user_features
+
+feast materialize 1999-01-01T00:00:00 2026-12-28T15:40:48
+Materializing 2 feature views from 1999-01-01 00:00:00+00:00 to 2026-12-28 15:40:48+00:00 into the sqlite online store.
+
+movie_features:
+user_features:
+feast materialize-incremental 2026-12-28T15:40:49
+Materializing 2 feature views to 2026-12-28 15:40:49+00:00 into the sqlite online store.
+
+movie_features from 2026-12-28 15:40:48+00:00 to 2026-12-28 15:40:49+00:00:
+user_features from 2026-12-28 15:40:48+00:00 to 2026-12-28 15:40:49+00:00:

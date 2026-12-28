@@ -1,0 +1,5 @@
+{
+  "n_user_features": 11,
+  "n_movie_features": 7,
+  "n_interactions": 800168
+}

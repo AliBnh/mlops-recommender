@@ -36,3 +36,10 @@ __pycache__/
 .ipynb_checkpoints/
 
 mlflow.db
+
+!data/features/metrics.json
+!data/processed/metrics.json
+!data/processed/validation_report.json
+feature_repo/data/
+.pytest_cache/
+.venv/

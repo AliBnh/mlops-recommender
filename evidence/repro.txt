@@ -1,0 +1,68 @@
+Running stage 'preprocess':
+> python src/data/preprocess.py
+INFO:__main__:Chargement des ratings...
+INFO:__main__:Chargement des films...
+INFO:__main__:Preprocessing...
+INFO:__main__:Train : 800168 ratings
+INFO:__main__:Test : 200041 ratings
+INFO:__main__:Users : 6040
+INFO:__main__:Films : 3706
+INFO:__main__:Sparsité: 95.53%
+INFO:__main__:Preprocessing terminé!
+{'n_ratings': 1000209, 'n_users': 6040, 'n_movies': 3706, 'n_train': 800168, 'n_test': 200041, 'sparsity': 0.9553163743776871}
+Updating lock file 'dvc.lock'
+
+Running stage 'validate':
+> python src/data/validate.py
+INFO:__main__:Chargement des données : data/processed/train.csv
+INFO:great_expectations.data_context.types.base:Created temporary directory '<TEMP>\tmpdu6_18rh' for ephemeral docs site
+INFO:great_expectations.datasource.fluent.config:Loading 'datasources' ->
+[]
+
+Calculating Metrics:   0%|          | 0/35 [00:00<?, ?it/s]
+Calculating Metrics:   0%|          | 0/35 [00:00<?, ?it/s]
+Calculating Metrics:   6%|▌         | 2/35 [00:00<?, ?it/s]
+Calculating Metrics:   6%|▌         | 2/35 [00:00<00:00, 1997.29it/s]
+Calculating Metrics:   9%|▊         | 3/35 [00:00<00:00, 2995.93it/s]
+Calculating Metrics:   9%|▊         | 3/35 [00:00<00:00, 2995.93it/s]
+Calculating Metrics:  29%|██▊       | 10/35 [00:00<00:00, 169.51it/s]
+Calculating Metrics:  29%|██▊       | 10/35 [00:00<00:00, 168.05it/s]
+Calculating Metrics: 100%|██████████| 35/35 [00:00<00:00, 190.80it/s]
+Calculating Metrics: 100%|██████████| 35/35 [00:00<00:00, 190.80it/s]
+Calculating Metrics: 100%|██████████| 35/35 [00:00<00:00, 190.80it/s]
+Calculating Metrics: 100%|██████████| 35/35 [00:00<00:00, 190.80it/s]
+Calculating Metrics: 100%|██████████| 35/35 [00:00<00:00, 189.77it/s]
+INFO:__main__:Résultat validation : 7/7 règles validées (100%)
+INFO:__main__:Rapport sauvegardé dans data/processed/validation_report.json
+INFO:__main__:Quality Gate validé avec succès !
+Updating lock file 'dvc.lock'
+
+Running stage 'build_features':
+> python src/features/build_features.py
+INFO:__main__:Chargement des données d'entraînement...
+INFO:__main__:Construction des features utilisateur...
+INFO:__main__:Features utilisateur : 5400 users, 12 features
+INFO:__main__:Construction des features film...
+INFO:__main__:Features film : 3662 films, 8 features
+INFO:__main__:Construction des features d'interaction...
+INFO:__main__:Feature engineering terminé avec succès !
+{
+  "n_user_features": 11,
+  "n_movie_features": 7,
+  "n_interactions": 800168
+}
+Updating lock file 'dvc.lock'
+
+Running stage 'train':
+> python src/models/train.py
+{'rmse': 0.19384259568757545}
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+	git add dvc.lock
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.

@@ -60,7 +60,6 @@ def load_and_preprocess(config: dict) -> dict:
 
     # Sauvegarder
     os.makedirs("data/processed", exist_ok=True)
-    df.to_csv("data/processed/ratings_clean.csv", index=False)
     train.to_csv("data/processed/train.csv", index=False)
     test.to_csv("data/processed/test.csv", index=False)
 

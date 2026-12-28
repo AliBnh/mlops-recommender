@@ -1,0 +1,5 @@
+Path                                   failed    n_interactions    n_movie_features    n_movies    n_ratings    n_test    n_train    n_user_features    n_users    passed    rmse     sparsity    success_rate    total_expectations
+data\processed\metrics.json            -         -                 -                   3706        1000209      200041    800168     -                  6040       -         -        0.95532     -               -
+data\processed\validation_report.json  0         -                 -                   -           -            -         -          -                  -          7         -        -           1.0             7
+data\features\metrics.json             -         800168            7                   -           -            -         -          11                 -          -         -        -           -               -
+models\metrics.json                    -         -                 -                   -           -            -         -          -                  -          -         0.19384  -           -               -

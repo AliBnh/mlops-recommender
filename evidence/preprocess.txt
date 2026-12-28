@@ -1,0 +1,22 @@
+Running stage 'preprocess':
+> python src/data/preprocess.py
+INFO:__main__:Chargement des ratings...
+INFO:__main__:Chargement des films...
+INFO:__main__:Preprocessing...
+INFO:__main__:Train : 800168 ratings
+INFO:__main__:Test : 200041 ratings
+INFO:__main__:Users : 6040
+INFO:__main__:Films : 3706
+INFO:__main__:Sparsité: 95.53%
+INFO:__main__:Preprocessing terminé!
+{'n_ratings': 1000209, 'n_users': 6040, 'n_movies': 3706, 'n_train': 800168, 'n_test': 200041, 'sparsity': 0.9553163743776871}
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+	git add dvc.lock
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
